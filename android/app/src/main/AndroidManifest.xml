@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Necesario para que la app (también en release) pueda conectarse a la API. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
         android:label="fincas_patitas_movil_app"
         android:name="${applicationName}"

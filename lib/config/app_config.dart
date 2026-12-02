@@ -12,7 +12,14 @@
 class AppConfig {
   AppConfig._();
 
-  static const String apiBaseUrl = 'http://localhost:3000/api';
+  /// URL base de la API. Se puede definir al compilar, sin tocar el código:
+  ///   flutter run --dart-define=API_BASE_URL=http://192.168.x.x:3000/api
+  ///   flutter build apk --release --dart-define=API_BASE_URL=https://<url-publica>/api
+  /// Si no se pasa, se usa localhost (backend corriendo en el mismo PC).
+  static const String apiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://localhost:3000/api',
+  );
 
   /// Interruptor único: false = datos de referencia (mock, sin backend),
   /// true = API real de Milena. Con el backend ya funcional, queda en true.
