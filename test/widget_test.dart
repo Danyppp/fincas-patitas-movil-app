@@ -1,30 +1,33 @@
-// This is a basic Flutter widget test.
+// Prueba de humo (smoke test) de Fincas y Patitas.
 //
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// Con el rebuild contra el backend real, la app siempre arranca en
+// LoginScreen mientras no haya una sesión guardada (SharedPreferences
+// vacío en el entorno de test). Verificamos eso en vez del listado de
+// Animales, que ahora vive detrás del login.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:fincas_patitas_movil_app/core/auth_session.dart';
 import 'package:fincas_patitas_movil_app/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('La app arranca y muestra la pantalla de inicio de sesión', (
+    WidgetTester tester,
+  ) async {
+    // Sin esto, SharedPreferences.getInstance() lanza MissingPluginException
+    // en el entorno de test (no hay plugin nativo real cargado).
+    SharedPreferences.setMockInitialValues({});
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    final session = AuthSession();
+    await session.restoreSession();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.pumpWidget(FincasPatitasApp(session: session));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Fincas y Patitas'), findsOneWidget);
+    expect(find.text('Iniciar sesión'), findsOneWidget);
+    expect(find.text('¿No tienes cuenta? Regístrate'), findsOneWidget);
   });
 }
